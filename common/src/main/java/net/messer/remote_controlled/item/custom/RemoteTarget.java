@@ -2,8 +2,6 @@ package net.messer.remote_controlled.item.custom;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
@@ -15,26 +13,29 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Immutable view of the block a remote is bound to. Items are singletons shared by every
+ * Immutable view of one block a remote is bound to. Items are singletons shared by every
  * stack on both sides, so binding state must never live on the item instance itself.
  *
- * Since 1.20.5 item NBT lives in the CUSTOM_DATA component. Vanilla migrates the old item
- * "tag" NBT into that component on world upgrade, so bindings from 1.20.1 keep working.
+ * Storage lives in the CUSTOM_DATA component, managed by {@link RemoteBindings}.
  */
 public record RemoteTarget(BlockPos pos, RegistryKey<World> worldKey, Block block) {
 
-    private static final String POS_KEY = "pos";
-    private static final String WORLD_KEY = "world";
-    private static final String BLOCK_KEY = "block";
+    static final String POS_KEY = "pos";
+    static final String WORLD_KEY = "world";
+    static final String BLOCK_KEY = "block";
 
-    /** Reads the bound block from the stack without ever attaching data to it. */
+    public static RemoteTarget of(BlockPos pos, World world, BlockState state) {
+        return new RemoteTarget(pos.toImmutable(), world.getRegistryKey(), state.getBlock());
+    }
+
+    /** Reads the remote's currently active binding, or null if that channel is unbound. */
     @Nullable
     public static RemoteTarget fromStack(ItemStack stack) {
-        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (data == null)
-            return null;
+        return RemoteBindings.getActiveTarget(stack);
+    }
 
-        NbtCompound nbt = data.copyNbt();
+    @Nullable
+    static RemoteTarget fromNbt(NbtCompound nbt) {
         if (!nbt.contains(POS_KEY) || !nbt.contains(WORLD_KEY) || !nbt.contains(BLOCK_KEY))
             return null;
 
@@ -51,26 +52,11 @@ public record RemoteTarget(BlockPos pos, RegistryKey<World> worldKey, Block bloc
                 .orElse(null);
     }
 
-    public static void write(ItemStack stack, BlockPos pos, World world, BlockState state) {
-        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> {
-            nbt.putLong(POS_KEY, pos.asLong());
-            nbt.putString(WORLD_KEY, world.getRegistryKey().getValue().toString());
-            nbt.putString(BLOCK_KEY, Registries.BLOCK.getId(state.getBlock()).toString());
-        });
-    }
-
-    /** Removes the binding, dropping the component entirely if nothing else (e.g. stored energy) is in it. */
-    public static void clear(ItemStack stack) {
-        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (data == null)
-            return;
-        NbtCompound nbt = data.copyNbt();
-        nbt.remove(POS_KEY);
-        nbt.remove(WORLD_KEY);
-        nbt.remove(BLOCK_KEY);
-        if (nbt.isEmpty())
-            stack.remove(DataComponentTypes.CUSTOM_DATA);
-        else
-            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+    NbtCompound toNbt() {
+        NbtCompound nbt = new NbtCompound();
+        nbt.putLong(POS_KEY, pos.asLong());
+        nbt.putString(WORLD_KEY, worldKey.getValue().toString());
+        nbt.putString(BLOCK_KEY, Registries.BLOCK.getId(block).toString());
+        return nbt;
     }
 }

@@ -6,7 +6,19 @@ multiloader project (see `docs/MULTILOADER_MIGRATION.md` for the technical write
 ## New
 - **NeoForge support.** The energy remote charges through Forge Energy (FE) machines on
   NeoForge, and through Team Reborn Energy chargers on Fabric.
-- **Remote Controlled creative tab** with all the remotes, so they're easy to find and spawn.
+- **Channel Upgrade item**: craft one (copper + amethyst around an ender pearl) and use it
+  while holding a remote in your other hand to add a binding channel. Sneak + scroll with an
+  upgraded remote to switch between its bound blocks (up to 5 channels by default,
+  configurable with `maxChannels`).
+- **Claim & protection mod support**: remotes now fire the loader's normal block-interaction
+  event, so claim mods (FTB Chunks, Open Parties and Claims, ...) can block remote access to
+  protected blocks. Vanilla spawn protection is respected too.
+- **Advancements**: five of them, including a couple to discover.
+- **Sounds and particles** for binding, using, and failures.
+- The energy remote's tooltip now shows its stored energy.
+- New config option `requireLoadedChunk` — when enabled, remotes only work while the bound
+  block's chunk is loaded (off by default, matching previous behavior).
+- **Remote Controlled creative tab** with all the items, so they're easy to find and spawn.
 - **Bound-block icon overlay**: a remote that is bound to a block shows a mini icon of that
   block in the bottom-right corner of its item icon, in the hotbar and any inventory.
 - Everything from the 1.20.1 update below.

@@ -1,6 +1,7 @@
 {
   "item.remote_controlled.remote_control": "Universal Remote",
   "item.remote_controlled.energy_remote_control": "Universal Energy Remote",
+  "item.remote_controlled.channel_upgrade": "Channel Upgrade",
 
   "itemGroup.remote_controlled": "Remote Controlled",
 
@@ -8,14 +9,37 @@
   "tooltip.remote_controlled.hint": "%s + %s a block to control it.",
   "tooltip.remote_controlled.sneak": "SHIFT",
   "tooltip.remote_controlled.right_click": "RIGHT CLICK",
+  "tooltip.remote_controlled.channel": "Channel %s/%s",
+  "tooltip.remote_controlled.energy": "Energy: %s / %s",
+  "tooltip.remote_controlled.channel_upgrade": "Use while holding a remote in your other hand to add a binding channel.",
+  "tooltip.remote_controlled.channel_upgrade_scroll": "Sneak + scroll with an upgraded remote to switch channels.",
 
   "hud.remote_controlled.controlling": "Controlling: ",
+  "hud.remote_controlled.controlling_channel": "Controlling (%s/%s): ",
 
   "message.remote_controlled.bound": "Bound to %s",
+  "message.remote_controlled.bound_channel": "Channel %s/%s bound to %s",
   "message.remote_controlled.blacklisted": "Block is blacklisted from being used by a remote.",
   "message.remote_controlled.block_not_found": "Block cannot be found.",
   "message.remote_controlled.out_of_range": "Remote is out of configured range.",
   "message.remote_controlled.wrong_dimension": "Remote cannot reach across dimensions.",
   "message.remote_controlled.not_enough_xp": "Not enough xp to use remote.",
-  "message.remote_controlled.not_enough_energy": "Not enough power to use remote."
+  "message.remote_controlled.not_enough_energy": "Not enough power to use remote.",
+  "message.remote_controlled.chunk_not_loaded": "The block's chunk is not loaded.",
+  "message.remote_controlled.protected": "You don't have permission to use that block.",
+  "message.remote_controlled.channel": "Channel %s/%s: %s",
+  "message.remote_controlled.channel_empty": "empty",
+  "message.remote_controlled.channel_added": "Binding channels: %s",
+  "message.remote_controlled.max_channels": "This remote already has the maximum number of channels.",
+
+  "advancements.remote_controlled.root.title": "Remote Controlled",
+  "advancements.remote_controlled.root.description": "Obtain a Universal Remote",
+  "advancements.remote_controlled.bind_block.title": "Who Needs Legs?",
+  "advancements.remote_controlled.bind_block.description": "Bind a remote to a block by sneaking and using it",
+  "advancements.remote_controlled.cross_dimension.title": "Long Distance Caller",
+  "advancements.remote_controlled.cross_dimension.description": "Use a remote on a block in another dimension",
+  "advancements.remote_controlled.energy_remote.title": "Power User",
+  "advancements.remote_controlled.energy_remote.description": "Obtain a Universal Energy Remote",
+  "advancements.remote_controlled.channel_upgrade.title": "Channel Surfer",
+  "advancements.remote_controlled.channel_upgrade.description": "Add a binding channel to a remote with a Channel Upgrade"
 }

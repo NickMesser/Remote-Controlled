@@ -55,8 +55,26 @@ public class RemoteControlledConfig{
             builder.pop();
         }
     }
+    public static class GeneralConfig{
+        public final ModConfigSpec.ConfigValue<Integer> MAX_CHANNELS;
+        public final ModConfigSpec.ConfigValue<Boolean> REQUIRE_LOADED_CHUNK;
+
+        GeneralConfig(ModConfigSpec.Builder builder){
+            builder.push("General");
+            MAX_CHANNELS = builder
+                .comment("How many binding channels can a remote be upgraded to with Channel Upgrades?")
+                .defineInRange("maxChannels", 5, 1, 64);
+            REQUIRE_LOADED_CHUNK = builder
+                .comment("If true, remotes only work while the bound block's chunk is already loaded (prevents remotes from force-loading chunks).")
+                .define("requireLoadedChunk", false);
+
+            builder.pop();
+        }
+    }
+
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final RemoteConfig REMOTE_CONFIG = new RemoteConfig(BUILDER);
     public static final EnergyRemoteConfig ENERGY_REMOTE_CONFIG = new EnergyRemoteConfig(BUILDER);
+    public static final GeneralConfig GENERAL_CONFIG = new GeneralConfig(BUILDER);
     public static final ModConfigSpec CONFIG = BUILDER.build();
 }

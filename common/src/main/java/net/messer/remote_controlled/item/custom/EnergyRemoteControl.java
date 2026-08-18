@@ -5,7 +5,9 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 import java.util.List;
 
@@ -87,5 +89,13 @@ public class EnergyRemoteControl extends AbstractRemoteControl {
     @Override
     public int getItemBarColor(ItemStack stack) {
         return 0x00FF00;
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        tooltip.add(Text.translatable("tooltip.remote_controlled.energy",
+                String.format("%,d", getStoredEnergy(stack)),
+                String.format("%,d", getCapacity())).formatted(Formatting.GRAY));
+        super.appendTooltip(stack, context, tooltip, type);
     }
 }

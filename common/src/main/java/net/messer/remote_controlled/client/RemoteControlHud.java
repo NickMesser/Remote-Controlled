@@ -2,6 +2,7 @@ package net.messer.remote_controlled.client;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.messer.remote_controlled.item.custom.AbstractRemoteControl;
+import net.messer.remote_controlled.item.custom.RemoteBindings;
 import net.messer.remote_controlled.item.custom.RemoteTarget;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -32,7 +33,11 @@ public class RemoteControlHud {
             return;
 
         var textRenderer = MinecraftClient.getInstance().textRenderer;
-        Text label = Text.translatable("hud.remote_controlled.controlling");
+        int channels = RemoteBindings.getChannelCount(remoteStack);
+        Text label = channels > 1
+                ? Text.translatable("hud.remote_controlled.controlling_channel",
+                        RemoteBindings.getActiveChannel(remoteStack) + 1, channels)
+                : Text.translatable("hud.remote_controlled.controlling");
         drawContext.drawTextWithShadow(textRenderer, label, 10, 10, 0xFFFFFFFF);
         drawContext.drawItem(new ItemStack(target.block().asItem()), 10 + textRenderer.getWidth(label) + 4, 5);
     }

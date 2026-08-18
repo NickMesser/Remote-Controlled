@@ -1,0 +1,23 @@
+{
+  "parent": "remote_controlled:bind_block",
+  "display": {
+    "icon": {
+      "id": "remote_controlled:channel_upgrade"
+    },
+    "title": {
+      "translate": "advancements.remote_controlled.channel_upgrade.title"
+    },
+    "description": {
+      "translate": "advancements.remote_controlled.channel_upgrade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

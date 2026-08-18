@@ -1,21 +1,30 @@
 package net.messer.remote_controlled.item.custom;
 
+import net.messer.remote_controlled.config.RemoteControlledConfig;
+import net.messer.remote_controlled.util.InteractionGuards;
+import net.messer.remote_controlled.util.ModAdvancements;
 import net.messer.remote_controlled.util.RemoteScreenUser;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -24,8 +33,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Shared behavior for remotes: sneak + use binds to the targeted block, use opens the
- * bound block's screen (or activates it) from anywhere the config allows.
+ * Shared behavior for remotes: sneak + use binds the active channel to the targeted block,
+ * use opens the bound block's screen (or activates it) from anywhere the config allows.
  */
 public abstract class AbstractRemoteControl extends Item {
 
@@ -56,7 +65,7 @@ public abstract class AbstractRemoteControl extends Item {
         if (user.isSneaking())
             return bindToTargetedBlock(world, user, stackInHand);
 
-        return useBoundBlock(world, user, hand, stackInHand);
+        return useBoundBlock(world, user, stackInHand);
     }
 
     private TypedActionResult<ItemStack> bindToTargetedBlock(World world, PlayerEntity user, ItemStack stack) {
@@ -69,18 +78,34 @@ public abstract class AbstractRemoteControl extends Item {
             return TypedActionResult.fail(stack);
 
         if (isBlacklisted(state)) {
-            sendMessage(user, Text.translatable("message.remote_controlled.blacklisted"));
+            sendError(user, Text.translatable("message.remote_controlled.blacklisted"));
             return TypedActionResult.fail(stack);
         }
 
-        RemoteTarget.write(stack, blockHit.getBlockPos(), world, state);
-        sendMessage(user, Text.translatable("message.remote_controlled.bound",
-                state.getBlock().getName().formatted(Formatting.YELLOW)));
+        RemoteBindings.setActiveBinding(stack, RemoteTarget.of(blockHit.getBlockPos(), world, state));
+
+        Text blockName = state.getBlock().getName().formatted(Formatting.YELLOW);
+        int channels = RemoteBindings.getChannelCount(stack);
+        if (channels > 1) {
+            sendMessage(user, Text.translatable("message.remote_controlled.bound_channel",
+                    RemoteBindings.getActiveChannel(stack) + 1, channels, blockName));
+        } else {
+            sendMessage(user, Text.translatable("message.remote_controlled.bound", blockName));
+        }
+
+        playSound(world, blockHit.getBlockPos(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
+        if (world instanceof ServerWorld serverWorld) {
+            BlockPos pos = blockHit.getBlockPos();
+            serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
+                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0.0);
+        }
+        ModAdvancements.grant(user, ModAdvancements.BIND_BLOCK);
+
         return TypedActionResult.success(stack);
     }
 
-    private TypedActionResult<ItemStack> useBoundBlock(World world, PlayerEntity user, Hand hand, ItemStack stack) {
-        RemoteTarget target = RemoteTarget.fromStack(stack);
+    private TypedActionResult<ItemStack> useBoundBlock(World world, PlayerEntity user, ItemStack stack) {
+        RemoteTarget target = RemoteBindings.getActiveTarget(stack);
         if (target == null)
             return TypedActionResult.fail(stack);
 
@@ -88,26 +113,42 @@ public abstract class AbstractRemoteControl extends Item {
         if (blockWorld == null)
             return failAndClear(user, stack);
 
+        if (RemoteControlledConfig.GENERAL_CONFIG.REQUIRE_LOADED_CHUNK.get() && !blockWorld.isChunkLoaded(target.pos())) {
+            sendError(user, Text.translatable("message.remote_controlled.chunk_not_loaded"));
+            return TypedActionResult.fail(stack);
+        }
+
         BlockState state = blockWorld.getBlockState(target.pos());
         if (state.getBlock() != target.block())
             return failAndClear(user, stack);
 
         if (isBlacklisted(state)) {
-            sendMessage(user, Text.translatable("message.remote_controlled.blacklisted"));
+            sendError(user, Text.translatable("message.remote_controlled.blacklisted"));
             return TypedActionResult.fail(stack);
         }
 
         if (!canUseRemote(user, stack, target))
             return TypedActionResult.fail(stack);
 
+        BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(target.pos()), Direction.UP, target.pos(), false);
+        if (user instanceof ServerPlayerEntity serverPlayer
+                && !InteractionGuards.canInteract(serverPlayer, blockWorld, target.pos(), hit)) {
+            sendError(user, Text.translatable("message.remote_controlled.protected"));
+            return TypedActionResult.fail(stack);
+        }
+
         if (!user.isCreative())
             payForUse(user, stack);
 
-        openBlock(blockWorld, user, target, state);
+        openBlock(blockWorld, user, target, state, hit);
+        playSound(world, user.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.0f);
+        if (world.getRegistryKey() != target.worldKey())
+            ModAdvancements.grant(user, ModAdvancements.CROSS_DIMENSION);
+
         return TypedActionResult.success(stack, true);
     }
 
-    private void openBlock(ServerWorld blockWorld, PlayerEntity user, RemoteTarget target, BlockState state) {
+    private void openBlock(ServerWorld blockWorld, PlayerEntity user, RemoteTarget target, BlockState state, BlockHitResult hit) {
         ScreenHandler handlerBefore = user.currentScreenHandler;
 
         // The state factory handles double chests, locks and the like; fall back to the
@@ -120,7 +161,6 @@ public abstract class AbstractRemoteControl extends Item {
         if (factory != null) {
             user.openHandledScreen(factory);
         } else {
-            BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(target.pos()), Direction.UP, target.pos(), false);
             state.onUse(blockWorld, user, hit);
         }
 
@@ -129,8 +169,8 @@ public abstract class AbstractRemoteControl extends Item {
     }
 
     private TypedActionResult<ItemStack> failAndClear(PlayerEntity user, ItemStack stack) {
-        RemoteTarget.clear(stack);
-        sendMessage(user, Text.translatable("message.remote_controlled.block_not_found"));
+        RemoteBindings.clearActiveBinding(stack);
+        sendError(user, Text.translatable("message.remote_controlled.block_not_found"));
         return TypedActionResult.fail(stack);
     }
 
@@ -141,11 +181,11 @@ public abstract class AbstractRemoteControl extends Item {
         int range = getRange();
         if (range != -1) {
             if (user.getWorld().getRegistryKey() != target.worldKey()) {
-                sendMessage(user, Text.translatable("message.remote_controlled.wrong_dimension"));
+                sendError(user, Text.translatable("message.remote_controlled.wrong_dimension"));
                 return false;
             }
             if (!target.pos().isWithinDistance(user.getPos(), range)) {
-                sendMessage(user, Text.translatable("message.remote_controlled.out_of_range"));
+                sendError(user, Text.translatable("message.remote_controlled.out_of_range"));
                 return false;
             }
         }
@@ -159,6 +199,16 @@ public abstract class AbstractRemoteControl extends Item {
 
     protected void sendMessage(PlayerEntity player, Text message) {
         player.sendMessage(message, true);
+    }
+
+    /** Sends an actionbar message with an error buzz so failures are audible. */
+    protected void sendError(PlayerEntity player, Text message) {
+        player.sendMessage(message, true);
+        playSound(player.getWorld(), player.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), 0.6f, 0.6f);
+    }
+
+    private static void playSound(World world, BlockPos pos, SoundEvent sound, float volume, float pitch) {
+        world.playSound(null, pos, sound, SoundCategory.PLAYERS, volume, pitch);
     }
 
     /**
@@ -178,7 +228,7 @@ public abstract class AbstractRemoteControl extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        RemoteTarget target = RemoteTarget.fromStack(stack);
+        RemoteTarget target = RemoteBindings.getActiveTarget(stack);
         if (target != null) {
             tooltip.add(Text.translatable("tooltip.remote_controlled.controlling",
                     target.block().getName().formatted(Formatting.WHITE)).formatted(Formatting.YELLOW));
@@ -188,6 +238,13 @@ public abstract class AbstractRemoteControl extends Item {
                             Text.translatable("tooltip.remote_controlled.right_click").formatted(Formatting.YELLOW))
                     .formatted(Formatting.GRAY));
         }
+
+        int channels = RemoteBindings.getChannelCount(stack);
+        if (channels > 1) {
+            tooltip.add(Text.translatable("tooltip.remote_controlled.channel",
+                    RemoteBindings.getActiveChannel(stack) + 1, channels).formatted(Formatting.GRAY));
+        }
+
         super.appendTooltip(stack, context, tooltip, type);
     }
 }

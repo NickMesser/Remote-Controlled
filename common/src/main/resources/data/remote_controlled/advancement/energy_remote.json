@@ -1,0 +1,31 @@
+{
+  "parent": "remote_controlled:root",
+  "display": {
+    "icon": {
+      "id": "remote_controlled:energy_remote_control"
+    },
+    "title": {
+      "translate": "advancements.remote_controlled.energy_remote.title"
+    },
+    "description": {
+      "translate": "advancements.remote_controlled.energy_remote.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_energy_remote": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "remote_controlled:energy_remote_control"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

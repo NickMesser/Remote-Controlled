@@ -1,0 +1,49 @@
+{
+  "display": {
+    "icon": {
+      "id": "remote_controlled:remote_control"
+    },
+    "title": {
+      "translate": "advancements.remote_controlled.root.title"
+    },
+    "description": {
+      "translate": "advancements.remote_controlled.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_remote": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "remote_controlled:remote_control"
+            ]
+          }
+        ]
+      }
+    },
+    "has_energy_remote": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "remote_controlled:energy_remote_control"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_remote",
+      "has_energy_remote"
+    ]
+  ]
+}

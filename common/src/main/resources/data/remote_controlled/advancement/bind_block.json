@@ -1,0 +1,22 @@
+{
+  "parent": "remote_controlled:root",
+  "display": {
+    "icon": {
+      "id": "remote_controlled:remote_control"
+    },
+    "title": {
+      "translate": "advancements.remote_controlled.bind_block.title"
+    },
+    "description": {
+      "translate": "advancements.remote_controlled.bind_block.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

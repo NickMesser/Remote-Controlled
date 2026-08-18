@@ -177,6 +177,29 @@ design). `@Environment` annotations from fabric-loader are fine — Architectury
   NeoForge jar. Actual API classes (Fabric API, TR Energy, NeoForge) must stay out of
   common (see the energy section).
 
+## Patterns added later (features on top of the port)
+
+- **Networking**: Architectury's `NetworkManager` wraps 1.20.5+ custom payloads. Define a
+  `CustomPayload` record + `PacketCodec` in common, then
+  `NetworkManager.registerReceiver(Side.C2S, ID, CODEC, receiver)` from **common init on both
+  sides** — registering the receiver also registers the payload type for sending. Send with
+  `NetworkManager.sendToServer(payload)`. Always re-validate on the server (never trust the
+  packet).
+- **Raw client input**: `ClientRawInputEvent.MOUSE_SCROLLED` (client, amountX, amountY) —
+  return `EventResult.interruptFalse()` to swallow the event (e.g. stop the hotbar scroll).
+- **Firing loader events from common**: to make claim/protection mods see a synthetic
+  interaction, common code can't touch either event bus. Install a per-loader guard through
+  a tiny functional interface: Fabric sets `UseBlockCallback.EVENT.invoker().interact(...)`,
+  NeoForge sets `CommonHooks.onRightClickBlock(...).isCanceled()`. Common calls the guard.
+- **Advancements without custom criteria**: JSONs use `"trigger": "minecraft:impossible"`
+  and code calls `player.getAdvancementTracker().grantCriterion(entry, "granted")` at the
+  right moment — no per-loader criterion registration, works everywhere. Note the datapack
+  folder is `advancement/` (singular) since 1.21.
+- **Datapack content only loads in-world** — a title-screen boot validates models/mixins but
+  not recipes/advancements. Temporarily add
+  `loom { runs { client { programArgs '--quickPlaySingleplayer', '<world>' } } }` to boot
+  straight into a world and grep the log for `Parsing error` / the loaded counts.
+
 ## Verification checklist that caught real issues
 
 1. `gradlew build` — all three modules compile, both platform jars produced.
