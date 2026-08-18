@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "remote_controlled:item/remote_control"
+    "layer0": "remote_controlled:item/energy_remote_control"
   }
 }
