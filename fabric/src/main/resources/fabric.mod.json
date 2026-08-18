@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "remote_controlled",
+  "version": "${version}",
+
+  "name": "Remote Controlled",
+  "description": "Simple mod to access any screen in minecraft.",
+  "authors": [
+    "Nick Messer"
+  ],
+  "contact": {
+    "homepage": "https://github.com/NickMesser/Remote-Controlled",
+    "sources": "https://github.com/NickMesser/Remote-Controlled"
+  },
+
+  "license": "CC0-1.0",
+  "icon": "assets/remote_controlled/icon.png",
+
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.messer.remote_controlled.fabric.RemoteControlledFabric"
+    ],
+    "client": [
+      "net.messer.remote_controlled.fabric.client.RemoteControlledFabricClient"
+    ]
+  },
+  "mixins": [
+    "remote_controlled.mixins.json"
+  ],
+
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "architectury": ">=13.0.0",
+    "forgeconfigapiport": ">=21.1.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

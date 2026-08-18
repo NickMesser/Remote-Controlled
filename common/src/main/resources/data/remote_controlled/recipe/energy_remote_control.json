@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "crc",
+    "rgr",
+    "crc"
+  ],
+  "key": {
+    "c": {
+      "item": "minecraft:copper_ingot"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "g": {
+      "item": "remote_controlled:remote_control"
+    }
+  },
+  "result": {
+    "id": "remote_controlled:energy_remote_control"
+  }
+}

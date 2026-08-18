@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/NickMesser/Remote-Controlled/issues"
+
+[[mods]]
+modId = "remote_controlled"
+version = "${version}"
+displayName = "Remote Controlled"
+description = '''Simple mod to access any screen in minecraft.'''
+authors = "Nick Messer"
+logoFile = "assets/remote_controlled/icon.png"
+
+[[mixins]]
+config = "remote_controlled.mixins.json"
+
+[[dependencies.remote_controlled]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.remote_controlled]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.remote_controlled]]
+modId = "architectury"
+type = "required"
+versionRange = "[13.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
